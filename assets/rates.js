@@ -188,11 +188,11 @@ export const RATE_ROWS = [
     item: '실업급여 보험료율 (전체 / 근로자)',
     value2026: '1.8% / 0.9%',
     value2027: '2.0% / 1.0%',
-    status: '확정(시행령 의결)',
-    statusTone: 'ok',
-    basis: '고용보험법 시행령 개정안 국무회의 의결(2026-12-29, 시행 2027-01-01) · 고용노동부 보도자료',
+    status: '의결(시행 2027-01-01·공포 전)',
+    statusTone: 'warn',
+    basis: '고용보험법 시행령 개정안 국무회의 의결(2026-12-29, 시행 2027-01-01) · 고용노동부 보도자료 — 공포 전',
     url: 'https://moel.go.kr/news/enews/report/enewsView.do?news_seq=20490',
-    note: '근로자·사업주 각 0.1%p 인상. 고용안정·직업능력개발(사업주 0.25~0.85%)은 별도',
+    note: '근로자·사업주 각 0.1%p 인상. 시행령 공포본 확인 후 확정 전환. 고용안정·직업능력개발(사업주 0.25~0.85%)은 별도',
   },
   {
     group: '산재보험',
@@ -387,12 +387,28 @@ export const LONG_WEEKENDS_2027 = [
   { name: '기독탄신일', start: '2027-12-25', end: '2027-12-27', days: 3, leave: 0, leaveDates: [] },
 ];
 
+/** 날짜 구간의 달력 일수와 필요한 연차(평일 중 공휴일·대체공휴일 제외)를 2027 공휴일 달력에서 계산한다. */
+function leaveCombo(name, start, end) {
+  const holidaySet = new Set(HOLIDAYS_2027.map((h) => h.date));
+  const leaveDates = [];
+  let days = 0;
+  for (let t = Date.parse(start + 'T00:00:00Z'); t <= Date.parse(end + 'T00:00:00Z'); t += 86400000) {
+    days++;
+    const d = new Date(t);
+    const dow = d.getUTCDay();
+    const iso = d.toISOString().slice(0, 10);
+    if (dow !== 0 && dow !== 6 && !holidaySet.has(iso)) leaveDates.push(iso);
+  }
+  return { name, start, end, days, leave: leaveDates.length, leaveDates };
+}
+
+/** 추천 연차 조합 — 일수·연차 날짜는 위 공휴일 달력에서 계산하므로 달력과 어긋나지 않는다. */
 export const BEST_LEAVE_COMBOS_2027 = [
-  { name: '추석 앞뒤 붙이기', start: '2027-09-11', end: '2027-09-19', days: 9, leave: 2, leaveDates: ['2027-09-13', '2027-09-17'] },
-  { name: '설날 뒤 3일 붙이기', start: '2027-02-06', end: '2027-02-14', days: 9, leave: 3, leaveDates: ['2027-02-10', '2027-02-11', '2027-02-12'] },
-  { name: '노동절·어린이날 사이 붙이기', start: '2027-05-01', end: '2027-05-09', days: 9, leave: 3, leaveDates: ['2027-05-04', '2027-05-06', '2027-05-07'] },
-  { name: '설날 앞 4일 붙이기', start: '2027-02-01', end: '2027-02-09', days: 9, leave: 5, leaveDates: ['2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04', '2027-02-05'] },
-  { name: '개천절·한글날 4일 연차', start: '2027-10-02', end: '2027-10-11', days: 10, leave: 4, leaveDates: ['2027-10-05', '2027-10-06', '2027-10-07', '2027-10-08'] },
-  { name: '광복절 앞뒤 붙이기', start: '2027-08-13', end: '2027-08-22', days: 10, leave: 2, leaveDates: ['2027-08-13', '2027-08-17'] },
-  { name: '연말 성탄·연말정산 사이', start: '2027-12-25', end: '2028-01-03', days: 10, leave: 3, leaveDates: ['2027-12-28', '2027-12-29', '2027-12-30'] },
+  leaveCombo('추석 앞뒤 붙이기', '2027-09-11', '2027-09-19'),
+  leaveCombo('설날 뒤 3일 붙이기', '2027-02-06', '2027-02-14'),
+  leaveCombo('노동절·어린이날 사이 붙이기', '2027-05-01', '2027-05-09'),
+  leaveCombo('설날 앞 4일 붙이기', '2027-02-02', '2027-02-09'),
+  leaveCombo('개천절·한글날 4일 연차', '2027-10-02', '2027-10-11'),
+  leaveCombo('광복절 앞뒤 붙이기', '2027-08-13', '2027-08-22'),
+  leaveCombo('연말 성탄·연말정산 사이', '2027-12-25', '2028-01-03'),
 ];

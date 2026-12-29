@@ -24,7 +24,7 @@ import {
   bestLeavePlan,
   benefitDays,
 } from '../assets/calc.js';
-import { HOLIDAYS_2027, RATES, LONG_WEEKENDS_2027, BEST_LEAVE_COMBOS_2027 } from '../assets/rates.js';
+import { HOLIDAYS_2027, RATES, RATE_ROWS, LONG_WEEKENDS_2027, BEST_LEAVE_COMBOS_2027 } from '../assets/rates.js';
 
 let passed = 0;
 const failures = [];
@@ -94,6 +94,11 @@ test('2027 식대 비과세 기본값은 현행 20만 원, 정부 발표안 25�
   eq(RATES[2026].mealNontax, 200000);
   eq(RATES[2027].mealNontax, 200000);
   eq(RATES[2027].mealNontaxProposed, 250000);
+});
+test('고용보험 1.0% 상태 표기는 의결(시행 2027-01-01·공포 전)', () => {
+  const row = RATE_ROWS.find((x) => x.group === '고용보험');
+  eq(row.status, '의결(시행 2027-01-01·공포 전)');
+  eq(row.statusTone, 'warn');
 });
 
 /* ============================================================
@@ -198,6 +203,10 @@ test('연봉 4,000만 → 5,000만: 인상률 25%, 월 실수령 증가액 = 두
 test('목표 실수령 0원 → 연봉 0', () => {
   const r = findAnnualForNet(0, { nontax: 200000 }, 2027);
   eq(r.roundedAnnual, 0);
+});
+test('목표 실수령 300만 원(2026) 역산 = 40,960,000원 — reverse FAQ 값', () => {
+  const r = findAnnualForNet(3000000, { nontax: 200000, family: 1, kids: 0 }, 2026);
+  eq(r.roundedAnnual, 40960000);
 });
 
 /* ============================================================
@@ -443,6 +452,59 @@ test('연차 5일 → 12일 이상 연휴, 추천 조합 6개 모두 휴일 포�
   assert.ok(r.days >= 12, '5일이면 12일 이상 가능해야 함');
   assert.ok(r.leave <= 5);
   assert.ok(BEST_LEAVE_COMBOS_2027.length >= 6);
+});
+test('연차 2일 최장 연휴는 추천 조합 1번(추석 앞뒤 붙이기)과 100% 일치', () => {
+  const r = bestLeavePlan(2, HOLIDAYS_2027);
+  const c = BEST_LEAVE_COMBOS_2027[0];
+  eq(c.name, '추석 앞뒤 붙이기');
+  eq(c.start, r.start);
+  eq(c.end, r.end);
+  eq(c.days, r.days);
+  eq(c.leave, r.leave);
+  eq(JSON.stringify(c.leaveDates), JSON.stringify(r.leaveDates));
+});
+test('추천 조합 7개 모두 실제 달력과 일치 (일수·연차 날짜 자동 계산)', () => {
+  const holidaySet = new Set(HOLIDAYS_2027.map((h) => h.date));
+  const off = (iso) => {
+    const d = new Date(iso + 'T00:00:00Z').getUTCDay();
+    return d === 0 || d === 6 || holidaySet.has(iso);
+  };
+  eq(BEST_LEAVE_COMBOS_2027.length, 7);
+  for (const c of BEST_LEAVE_COMBOS_2027) {
+    const span = Math.round((Date.parse(c.end + 'T00:00:00Z') - Date.parse(c.start + 'T00:00:00Z')) / 86400000) + 1;
+    eq(c.days, span, c.name + ' 일수');
+    const expected = [];
+    for (let t = Date.parse(c.start + 'T00:00:00Z'); t <= Date.parse(c.end + 'T00:00:00Z'); t += 86400000) {
+      const iso = new Date(t).toISOString().slice(0, 10);
+      if (!off(iso)) expected.push(iso);
+    }
+    eq(JSON.stringify(c.leaveDates), JSON.stringify(expected), c.name + ' 연차 날짜');
+    eq(c.leave, c.leaveDates.length, c.name + ' 연차 일수');
+    assert.ok(HOLIDAYS_2027.some((h) => h.date >= c.start && h.date <= c.end), c.name + ' 구간 안에 공휴일 포함');
+  }
+});
+test('광복절 조합 8/13~8/22 · 10일 · 연차 5일 (8/13·8/17~8/20)', () => {
+  const c = BEST_LEAVE_COMBOS_2027.find((x) => x.name === '광복절 앞뒤 붙이기');
+  eq(c.start, '2027-08-13');
+  eq(c.end, '2027-08-22');
+  eq(c.days, 10);
+  eq(c.leave, 5);
+  eq(JSON.stringify(c.leaveDates), JSON.stringify(['2027-08-13', '2027-08-17', '2027-08-18', '2027-08-19', '2027-08-20']));
+});
+test('연말 성탄 조합 12/25~2028-01-03 · 10일 · 연차 5일 (12/28~12/31·1/3)', () => {
+  const c = BEST_LEAVE_COMBOS_2027.find((x) => x.name === '연말 성탄·연말정산 사이');
+  eq(c.start, '2027-12-25');
+  eq(c.end, '2028-01-03');
+  eq(c.days, 10);
+  eq(c.leave, 5);
+  eq(JSON.stringify(c.leaveDates), JSON.stringify(['2027-12-28', '2027-12-29', '2027-12-30', '2027-12-31', '2028-01-03']));
+});
+test('설날 앞 4일 조합 2/2~2/9 · 8일 · 연차 4일 (2/2~2/5)', () => {
+  const c = BEST_LEAVE_COMBOS_2027.find((x) => x.name === '설날 앞 4일 붙이기');
+  eq(c.start, '2027-02-02');
+  eq(c.end, '2027-02-09');
+  eq(c.days, 8);
+  eq(c.leave, 4);
 });
 
 /* ============================================================
