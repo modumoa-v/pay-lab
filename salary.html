@@ -417,7 +417,7 @@ $('#btnPng').addEventListener('click', () => {
       { k: '장기요양보험', v: '−' + won(r.care) },
       { k: '고용보험', v: '−' + won(r.employment) },
       { k: '소득세·지방소득세', v: '−' + won(r.incomeTax + r.localTax) },
-      { k: '2026년 대비 월 차이', v: (cmp.diffMonthly >= 0 ? '+' : '−') + comma(Math.abs(cmp.diffMonthly)) + '원', accent: cmp.diffMonthly < 0 ? 'neg' : 'pos' },
+      { k: '2027년 − 2026년 월 차이', v: (cmp.diffMonthly >= 0 ? '+' : '−') + comma(Math.abs(cmp.diffMonthly)) + '원', accent: cmp.diffMonthly < 0 ? 'neg' : 'pos' },
       { k: '연 실수령액', v: wonShort(r.annualNet) },
     ],
     note: `조건: ${state.mode === 'annual' ? '연봉' : '월급'} ${won(state.amount)} · 비과세 ${won(state.nontax)} · 가족 ${state.family}명 · 자녀 ${state.kids}명`,

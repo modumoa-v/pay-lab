@@ -169,7 +169,7 @@ export const RATE_ROWS = [
     status: '확정(고시)',
     statusTone: 'ok',
     basis: '보건복지부 고시 제2026-280호(2026-12-28) 「월별 건강보험료액의 상한과 하한에 관한 고시」',
-    url: 'https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000283564',
+    url: 'https://longevityjournalkorea.com/news/364-health-insurance-premium-monthly-cap-2027',
     note: '근로자 본인 몫은 절반(2027년 상한 4,715,790원·하한 10,080원)',
   },
   {
