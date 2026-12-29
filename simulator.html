@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>퇴사·이직 한 방 시뮬레이터 — 실수령·퇴직금·실업급여 한 번에 | 직장인 돈 계산소</title>
+<meta name="description" content="연봉·근속기간·나이만 넣으면 월 실수령액, 예상 퇴직금, 실업급여, 식대 비과세·상여금 체감효과를 탭 이동 없이 한 흐름으로 계산합니다.">
+<meta name="theme-color" content="#1f5fe0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f5fe0'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="index.html"><span class="logo-mark">₩</span>직장인 돈 계산소</a>
+    <nav class="site-nav" aria-label="주요 계산기">
+      <a href="salary.html">실수령</a>
+      <a href="reverse.html">역산·인상률</a>
+      <a href="severance.html">퇴직금</a>
+      <a href="parttime.html">시급·주휴</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="simulator.html">이직 시뮬</a>
+      <a href="holidays.html">2027 공휴일</a>
+      <a href="rates.html">요율·출처</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">직장인 돈 계산소</a> / 퇴사·이직 한 방 시뮬레이터</div>
+      <h1>퇴사·이직 한 방 시뮬레이터</h1>
+      <p class="lead">연봉 입력 한 번으로 <strong>월 실수령 + 예상 퇴직금 + 실업급여 + 식대 비과세·상여금 체감</strong>까지. 계산기 사이를 옮겨 다니지 않고 한 화면에서 확인하세요.</p>
+      <div class="hero-badges">
+        <span class="badge brand">요율 기준 2026-12-30</span>
+        <span class="badge ok">2027 확정 요율 반영</span>
+        <span class="badge warn">2027 간이세액표·퇴직소득세 참고</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container calc-layout">
+      <div class="card card-pad">
+        <div class="field">
+          <label for="annual">연봉 (세전)</label>
+          <div class="input-wrap">
+            <input class="input" id="annual" inputmode="numeric" value="50,000,000" autocomplete="off">
+            <span class="unit">원</span>
+          </div>
+          <div class="chips" id="annualChips">
+            <button type="button" class="chip" data-v="30000000">3,000만</button>
+            <button type="button" class="chip" data-v="40000000">4,000만</button>
+            <button type="button" class="chip" data-v="50000000">5,000만</button>
+            <button type="button" class="chip" data-v="70000000">7,000만</button>
+            <button type="button" class="chip" data-v="100000000">1억</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="svcYears">근속기간 (년)</label>
+            <div class="input-wrap"><input class="input" id="svcYears" inputmode="numeric" value="5"><span class="unit">년</span></div>
+          </div>
+          <div class="field">
+            <label for="svcMonths">+ 개월</label>
+            <div class="input-wrap"><input class="input" id="svcMonths" inputmode="numeric" value="0"><span class="unit">개월</span></div>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="age">만 나이</label>
+            <div class="input-wrap"><input class="input" id="age" inputmode="numeric" value="35"><span class="unit">세</span></div>
+          </div>
+          <div class="field">
+            <label for="bonus">총 상여금 (연, 세전)</label>
+            <div class="input-wrap"><input class="input" id="bonus" inputmode="numeric" value="0"><span class="unit">원</span></div>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="nontax">월 비과세액 (식대 등)</label>
+            <div class="input-wrap"><input class="input" id="nontax" inputmode="numeric" value="200,000"><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <span class="label">퇴사 기준 연도</span>
+            <div class="seg full" id="yearSeg">
+              <button type="button" class="active" data-value="2027">2027년</button>
+              <button type="button" data-value="2026">2026년</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint" style="font-size:12.5px;color:var(--muted)">퇴직금은 최근 3개월(92일) 월급·상여 기준, 실업급여는 1일 8시간·이직일 기준 연도 요율로 계산한 예상치입니다.</p>
+      </div>
+
+      <div>
+        <div class="card result-card">
+          <div class="result-head">
+            <div>
+              <div class="result-label" id="resYearLabel">2027년 월 예상 실수령액</div>
+              <div class="result-main" id="resNet">0<span class="won">원</span></div>
+              <div class="result-sub" id="resSub"></div>
+            </div>
+            <div><span class="badge ok">한 화면 요약</span></div>
+          </div>
+          <div id="resDelta" class="delta-banner"></div>
+
+          <div class="summary-grid">
+            <div class="stat"><div class="k">예상 퇴직금 (세전)</div><div class="v" id="statSev">-</div></div>
+            <div class="stat"><div class="k">예상 실업급여 (총)</div><div class="v" id="statUnemp">-</div></div>
+            <div class="stat pos"><div class="k">식대 비과세 절세 (월)</div><div class="v" id="statMeal">-</div></div>
+          </div>
+
+          <div class="table-title">한 번에 보기 — 항목별 결과</div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>구분</th><th>핵심 숫자</th><th>설명</th></tr></thead>
+              <tbody id="flowBody"></tbody>
+            </table>
+          </div>
+
+          <div class="btn-group mt-16">
+            <button type="button" class="btn primary small" id="btnPng">결과 이미지(PNG) 저장</button>
+            <button type="button" class="btn small" id="btnLink">결과 링크 복사</button>
+            <button type="button" class="btn small" id="btnCopy">결과 텍스트 복사</button>
+          </div>
+          <p class="table-note">세부 계산이 필요하면 <a href="severance.html">퇴직금 계산기</a>, <a href="unemployment.html">실업급여 계산기</a>, <a href="salary.html">실수령액 계산기</a>에서 조건을 더 자세히 넣을 수 있습니다.</p>
+        </div>
+
+        <div class="trust">
+          <details class="acc" open>
+            <summary>어떻게 계산하나요?</summary>
+            <div class="acc-body">
+              <div class="formula">
+                ① 월 실수령액 = 연봉 ÷ 12에서 비과세·4대보험·소득세·지방소득세 차감 (2026·2027 요율 각각)<br>
+                ② 예상 퇴직금 = <code>(월급 × 3 + 상여금 × 3/12) ÷ 92일 × 30일 × (근속개월 ÷ 12)</code> (1년 미만 0원)<br>
+                ③ 예상 실업급여 = <code>1일 구직급여(기초일액 60%, 상·하한 적용) × 소정급여일수(나이·근속)</code><br>
+                ④ 식대 비과세 절세 = <code>비과세 0원일 때 실수령 − 비과세 적용 실수령</code> (월)<br>
+                ⑤ 상여금 체감 = 상여금을 넣었을 때 늘어나는 퇴직금·실업급여 1일액
+              </div>
+              <p class="small muted">퇴직금·실업급여의 3개월 평균임금은 편의상 92일로 나눈 예상치입니다. 실제 평균임금 산정기간 일수(89~92일)와 회사의 임금 구성에 따라 조금 달라질 수 있습니다. 실업급여는 1일 8시간 근무, 고용보험 가입기간 = 근속기간으로 가정했습니다.</p>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary>자주 묻는 질문 (FAQ)</summary>
+            <div class="acc-body">
+              <div class="faq-item"><h4>Q. 퇴사하면 돈이 얼마나 들어오나요?</h4><p>퇴사하면 ① 마지막 달 월급 + ② 퇴직금(1년 이상 근무 시) + ③ 실업급여(수급자격 충족 시)를 받습니다. 이 시뮬레이터는 퇴사 후 첫 달부터 들어오는 실업급여와 퇴직금을 한 번에 보여줍니다. 실제 수급자격은 비자발적 이직·피보험단위기간 180일 이상 등 고용센터 심사에 따릅니다.</p></div>
+              <div class="faq-item"><h4>Q. 이직을 하면 퇴직금은 어떻게 되나요?</h4><p>퇴사할 때 받은 퇴직금은 보통 IRP 계좌로 입금됩니다. 바로 새 직장에 다니면 실업급여는 받을 수 없고, 퇴직금만 정산됩니다. 이직 시에는 새 회사 연봉을 <a href="reverse.html">목표 실수령 역산 계산기</a>로 비교해 보세요.</p></div>
+              <div class="faq-item"><h4>Q. 상여금이 있으면 퇴직금·실업급여가 늘어나나요?</h4><p>네. 최근 1년간 상여금의 3/12이 3개월 임금총액에 들어가 평균임금을 올립니다. 평균임금이 올라가면 퇴직금과 실업급여 기초일액이 함께 올라갑니다. 단, 실업급여는 상한액(2027년 70,534원 연동)에서 멈출 수 있습니다.</p></div>
+              <div class="faq-item"><h4>Q. 식대 비과세는 얼마나 이득인가요?</h4><p>식대 월 20만 원을 비과세로 받으면 그 금액만큼 4대보험료와 소득세가 줄어 실수령액이 늘어납니다. 연봉 5,000만 원이면 월 4만~6만 원대의 절세 효과가 있습니다. 2027년부터 식대 비과세 25만 원 확대가 발표됐지만 법 개정 전이므로 기본값은 20만 원입니다.</p></div>
+              <div class="faq-item"><h4>Q. 2027년에 퇴사하는 게 유리한가요?</h4><p>2027년에는 국민연금·장기요양·고용보험 근로자 부담이 올라 같은 연봉의 월 실수령은 줄고, 실업급여 하한은 66,048원→68,480원으로 오릅니다. 퇴직 시점에 따라 실업급여 기준 연도가 바뀌므로(이직일 기준) 12/31 퇴사와 1/1 퇴사의 차이를 꼭 확인하세요.</p></div>
+              <div class="faq-item"><h4>Q. 이 결과로 퇴사 결정을 해도 되나요?</h4><p>아니요. 이 시뮬레이터는 공개 요율 기반의 참고용 예상치입니다. 퇴사·이직 결정 전에는 회사 인사팀, 고용센터(1350), 노무사 상담으로 실제 퇴직금·실업급여·연말정산 영향을 확인하세요.</p></div>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary>자료 출처</summary>
+            <div class="acc-body">
+              <ul class="source-list">
+                <li><a href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=270511" target="_blank" rel="noopener">국민연금법 [법률 제20903호] 부칙 제4조</a> — 2027년 5.0% <span class="org">· 국가법령정보센터</span></li>
+                <li><a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" target="_blank" rel="noopener">고용보험법 시행령 개정안 국무회의 의결(2026-12-29)</a> — 실업급여 2.0%, 상한 하한 연동 103% <span class="org">· 고용노동부</span></li>
+                <li><a href="https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000283564" target="_blank" rel="noopener">2027년 적용 최저임금 고시 (고용노동부고시 제2026-60호)</a> — 10,700원 <span class="org">· 국가법령정보센터</span></li>
+                <li><a href="https://www.law.go.kr/LSW/flDownload.do?flSeq=164357181&bylClsCd=110201" target="_blank" rel="noopener">근로소득 간이세액표 &lt;개정 2026-02-27&gt;</a> <span class="org">· 국가법령정보센터</span></li>
+                <li><a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1001032340" target="_blank" rel="noopener">근로자퇴직급여 보장법 제8조·제9조</a> <span class="org">· 국가법령정보센터</span></li>
+              </ul>
+              <p class="small muted mt-8">확인일 2026-12-30</p>
+            </div>
+          </details>
+          <div class="disclaimer">참고용 예상치입니다. 실제 퇴직금·실업급여·세금은 회사 임금 구성, 이직 사유, 고용센터 심사, 연말정산에 따라 달라집니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="cross-banner">
+      <div><strong>매일 아침 새 이벤트·혜택 정리</strong><br><span>모두모아에서 오늘의 무료 경품과 포인트 혜택을 확인해 보세요.</span></div>
+      <a href="https://modumoai.com/?utm_source=pay&utm_medium=banner" target="_blank" rel="noopener">모두모아 바로가기 →</a>
+    </div>
+    <div class="footer-grid">
+      <div style="max-width:640px">
+        <strong>직장인 돈 계산소</strong> · 요율 기준 2026-12-30<br>
+        모든 계산은 브라우저 안에서만 이뤄지고 입력값을 서버로 보내지 않습니다. 결과는 참고용이며 실제 급여·퇴직금·세금은 회사·고용센터·세무서 기준을 따릅니다.
+      </div>
+      <div>
+        <a href="rates.html">요율·출처 기준표</a> · <a href="index.html">전체 계산기</a><br>
+        <span>정식 주소 pay.modumoai.com 연결 준비 중 (dev · 검색 비노출)</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { calcExitSimulator, won, wonShort } from './assets/calc.js';
+import { $, $$, moneyInput, comma, copyShareLink, copyText, saveResultPNG, markActiveNav, initSeg, params } from './assets/ui.js';
+
+markActiveNav();
+const q = params();
+const D = { annual: 50000000, svcYears: 5, svcMonths: 0, age: 35, bonus: 0, nontax: 200000, year: 2027 };
+const state = { ...D };
+moneyInput($('#annual'), D.annual);
+moneyInput($('#bonus'), D.bonus);
+moneyInput($('#nontax'), D.nontax);
+const yearSeg = initSeg($('#yearSeg'));
+
+if (q.get('a')) { state.annual = Number(q.get('a')) || 0; $('#annual').value = comma(state.annual); }
+if (q.get('sm')) { const m = Number(q.get('sm')) || 0; state.svcYears = Math.floor(m / 12); state.svcMonths = m % 12; $('#svcYears').value = state.svcYears; $('#svcMonths').value = state.svcMonths; }
+if (q.get('age')) { state.age = Number(q.get('age')) || 35; $('#age').value = state.age; }
+if (q.get('b')) { state.bonus = Number(q.get('b')) || 0; $('#bonus').value = comma(state.bonus); }
+if (q.get('nt') != null) { state.nontax = Number(q.get('nt')) || 0; $('#nontax').value = comma(state.nontax); }
+if (q.get('y') === '2026') { state.year = 2026; yearSeg.set('2026'); }
+
+function read() {
+  state.annual = Number($('#annual').value.replace(/[^0-9]/g, '')) || 0;
+  state.svcYears = Math.max(0, Number($('#svcYears').value.replace(/[^0-9]/g, '')) || 0);
+  state.svcMonths = Math.max(0, Math.min(11, Number($('#svcMonths').value.replace(/[^0-9]/g, '')) || 0));
+  state.age = Math.max(15, Math.min(80, Number($('#age').value.replace(/[^0-9]/g, '')) || 0));
+  state.bonus = Number($('#bonus').value.replace(/[^0-9]/g, '')) || 0;
+  state.nontax = Number($('#nontax').value.replace(/[^0-9]/g, '')) || 0;
+}
+
+function calc() {
+  return calcExitSimulator({
+    annual: state.annual, serviceMonths: state.svcYears * 12 + state.svcMonths,
+    age: state.age, year: state.year, nontax: state.nontax, annualBonus: state.bonus,
+  });
+}
+
+function render() {
+  read();
+  const s = calc();
+  const r = s.salary;
+  const other = state.year === 2027 ? s.salary2026 : s.salary2027;
+  const diff = r.net - other.net;
+
+  $('#resYearLabel').textContent = `${state.year}년 월 예상 실수령액`;
+  $('#resNet').innerHTML = `${comma(r.net)}<span class="won">원</span>`;
+  $('#resSub').textContent = `세전 월급 ${won(r.monthlyGross)} · 공제 ${won(r.deductions)} (${(r.deductionRate * 100).toFixed(1)}%)`;
+  const dBox = $('#resDelta');
+  dBox.className = 'delta-banner ' + (diff < 0 ? 'down' : diff > 0 ? 'up' : '');
+  dBox.innerHTML = diff === 0
+    ? '2026년과 2027년 실수령액이 같아요'
+    : `${state.year === 2027 ? '2027년' : '2026년'}이 ${state.year === 2027 ? '2026년' : '2027년'}보다 월 <strong>${comma(Math.abs(diff))}원</strong> ${diff < 0 ? '적어요' : '많아요'} <small>연 ${comma(Math.abs(diff) * 12)}원 차이 · 근로자 부담 요율 변화</small>`;
+
+  $('#statSev').textContent = s.eligible ? wonShort(s.severance) : '0원';
+  $('#statUnemp').textContent = wonShort(s.unemployment.total);
+  $('#statMeal').textContent = wonShort(s.mealBenefit);
+
+  const unempReason = s.unemployment.bound === 'lower' ? '하한' : s.unemployment.bound === 'upper' ? '상한' : '60%';
+  const rows = [
+    ['① 월 실수령액', `${comma(r.net)}원`, `국민연금 ${won(r.pension)} · 건강보험 ${won(r.health)} · 장기요양 ${won(r.care)} · 고용보험 ${won(r.employment)} · 소득세 ${won(r.incomeTax + r.localTax)}`],
+    ['② 예상 퇴직금', s.eligible ? `${comma(s.severance)}원` : '0원 (1년 미만)', s.eligible ? `1일 평균임금 ${won(s.avgDaily)} × 30일 × ${s.serviceYears.toFixed(2)}년` : `근속 ${state.svcYears * 12 + state.svcMonths}개월 — 1년 미만은 법정 퇴직금 없음`],
+    ['③ 예상 실업급여', `${comma(s.unemployment.total)}원`, `1일 ${won(s.unemployment.daily)} (${unempReason} 적용) × ${s.unemployment.days}일 · 30일 환산 ${won(s.unemployment.monthlyApprox)}`],
+    ['④ 식대 비과세 체감', `월 ${comma(s.mealBenefit)}원 절세`, `비과세 ${won(state.nontax)}(월)을 0원으로 봤을 때보다 실수령액이 늘어나는 금액`],
+    ['⑤ 상여금 체감', `퇴직금 +${comma(s.bonusEffectSeverance)}원`, state.bonus > 0 ? `상여금 ${wonShort(state.bonus)} 반영 · 실업급여 1일 ${s.bonusEffectDailyUnemp >= 0 ? '+' : '−'}${comma(Math.abs(s.bonusEffectDailyUnemp))}원 (총 ${s.bonusEffectTotalUnemp >= 0 ? '+' : '−'}${comma(Math.abs(s.bonusEffectTotalUnemp))}원)` : '상여금을 입력하면 퇴직금·실업급여에 반영되는 금액을 보여줍니다'],
+    ['⑥ 2026 ↔ 2027', `월 ${diff >= 0 ? '+' : '−'}${comma(Math.abs(diff))}원`, `2026년 ${won(s.salary2026.net)} / 2027년 ${won(s.salary2027.net)} — 같은 연봉·조건 기준`],
+  ];
+  $('#flowBody').innerHTML = rows.map(([a, b, c]) => `<tr><td><strong>${a}</strong></td><td class="nw" style="font-weight:700">${b}</td><td style="text-align:left;white-space:normal;color:var(--muted);font-size:12.5px">${c}</td></tr>`).join('');
+
+  const p = new URLSearchParams();
+  p.set('a', state.annual);
+  const sm = state.svcYears * 12 + state.svcMonths;
+  if (sm !== 60) p.set('sm', sm);
+  if (state.age !== 35) p.set('age', state.age);
+  if (state.bonus) p.set('b', state.bonus);
+  if (state.nontax !== 200000) p.set('nt', state.nontax);
+  if (state.year !== 2027) p.set('y', state.year);
+  history.replaceState(null, '', location.pathname + '?' + p.toString());
+}
+
+['annual', 'svcYears', 'svcMonths', 'age', 'bonus', 'nontax'].forEach((id) => $('#' + id).addEventListener('input', render));
+$$('#annualChips .chip').forEach((b) => b.addEventListener('click', () => { state.annual = Number(b.dataset.v); $('#annual').value = comma(state.annual); render(); }));
+yearSeg.onChange((v) => { state.year = Number(v); render(); });
+
+$('#btnLink').addEventListener('click', () => {
+  const p = { a: state.annual, sm: state.svcYears * 12 + state.svcMonths, age: state.age };
+  if (state.bonus) p.b = state.bonus;
+  if (state.nontax !== 200000) p.nt = state.nontax;
+  if (state.year !== 2027) p.y = state.year;
+  copyShareLink(p);
+});
+$('#btnCopy').addEventListener('click', () => {
+  const s = calc();
+  copyText([
+    `[퇴사·이직 한 방 시뮬 · ${state.year}년]`,
+    `연봉 ${won(state.annual)} · 근속 ${state.svcYears}년 ${state.svcMonths}개월 · ${state.age}세`,
+    `월 실수령 ${won(s.salary.net)} (2026 ${won(s.salary2026.net)} / 2027 ${won(s.salary2027.net)})`,
+    `예상 퇴직금 ${won(s.severance)} · 예상 실업급여 ${won(s.unemployment.daily)} × ${s.unemployment.days}일 = ${won(s.unemployment.total)}`,
+    `식대 비과세 절세 월 ${won(s.mealBenefit)}`,
+    `요율 기준 2026-12-30 · 직장인 돈 계산소`,
+  ].join('\n'));
+});
+$('#btnPng').addEventListener('click', () => {
+  const s = calc();
+  saveResultPNG({
+    tag: `${state.year}년 기준 · 퇴사·이직 한 방 시뮬`,
+    title: '퇴사하면 내 돈 한 장 요약',
+    highlightLabel: '월 예상 실수령액',
+    highlight: won(s.salary.net),
+    highlightSub: `연봉 ${wonShort(state.annual)} · 근속 ${state.svcYears}년 ${state.svcMonths}개월 · ${state.age}세`,
+    rows: [
+      { k: '예상 퇴직금 (세전)', v: won(s.severance) },
+      { k: '예상 실업급여 (총)', v: won(s.unemployment.total) },
+      { k: '실업급여 1일액', v: won(s.unemployment.daily) + ` × ${s.unemployment.days}일` },
+      { k: '식대 비과세 절세 (월)', v: won(s.mealBenefit), accent: 'pos' },
+      { k: '상여금 반영 퇴직금 증가', v: '+' + won(s.bonusEffectSeverance) },
+      { k: '2026년 대비 월 차이', v: (s.salary.net - (state.year === 2027 ? s.salary2026.net : s.salary2027.net) >= 0 ? '+' : '−') + comma(Math.abs(s.salary.net - (state.year === 2027 ? s.salary2026.net : s.salary2027.net))) + '원' },
+    ],
+    note: `비과세 ${won(state.nontax)} · 상여금 ${won(state.bonus)} · 3개월 92일 가정`,
+    filename: `퇴사시뮬_${Math.round(state.annual / 10000)}만`,
+  });
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>2027 공휴일·대체공휴일 달력 + 연차 꿀조합 계산기 | 직장인 돈 계산소</title>
+<meta name="description" content="2027년 월력요항 기준 공휴일 24일·대체공휴일 7일·3일 이상 연휴 10번. 내 연차 N일로 만들 수 있는 최장 연휴를 자동으로 찾아줍니다.">
+<meta name="theme-color" content="#1f5fe0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f5fe0'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="index.html"><span class="logo-mark">₩</span>직장인 돈 계산소</a>
+    <nav class="site-nav" aria-label="주요 계산기">
+      <a href="salary.html">실수령</a>
+      <a href="reverse.html">역산·인상률</a>
+      <a href="severance.html">퇴직금</a>
+      <a href="parttime.html">시급·주휴</a>
+      <a href="unemployment.html">실업급여</a>
+      <a href="simulator.html">이직 시뮬</a>
+      <a href="holidays.html">2027 공휴일</a>
+      <a href="rates.html">요율·출처</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">직장인 돈 계산소</a> / 2027 공휴일·연차 꿀조합</div>
+      <h1>2027 공휴일 달력 · 연차 꿀조합</h1>
+      <p class="lead">2027년 월력요항 기준 공휴일은 24일(대체공휴일 7일 포함), 3일 이상 연휴는 10번. 내가 쓸 수 있는 연차 일수를 넣으면 <strong>가장 긴 연속 휴일</strong>을 자동으로 찾아 드립니다.</p>
+      <div class="hero-badges">
+        <span class="badge ok">우주항공청 「2027년 월력요항」(2026-06-29) 기준</span>
+        <span class="badge brand">임시공휴일·선거일은 추후 추가 가능</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container calc-layout">
+      <div class="card card-pad">
+        <div class="field">
+          <label for="leaveDays">사용할 연차 일수</label>
+          <div class="stepper">
+            <button type="button" id="leaveMinus" aria-label="연차 줄이기">−</button>
+            <output id="leaveVal">2</output>
+            <button type="button" id="leavePlus" aria-label="연차 늘리기">+</button>
+          </div>
+          <div class="chips" id="leaveChips">
+            <button type="button" class="chip" data-v="0">0일</button>
+            <button type="button" class="chip" data-v="2">2일</button>
+            <button type="button" class="chip" data-v="3">3일</button>
+            <button type="button" class="chip" data-v="5">5일</button>
+            <button type="button" class="chip" data-v="10">10일</button>
+          </div>
+          <p class="hint">토·일·공휴일·대체공휴일을 빼고 평일 중 연차를 써야 하는 날만 계산합니다. 연말 연결(2028년 1월 초)까지 포함합니다.</p>
+        </div>
+
+        <div class="card result-card" style="box-shadow:none;border:1px solid var(--line);padding:18px;margin-top:6px">
+          <div class="result-label">내 연차로 만들 수 있는 최장 연휴</div>
+          <div class="result-main" id="planDays">0일</div>
+          <div class="result-sub" id="planRange"></div>
+          <div id="planDates" class="mt-8"></div>
+        </div>
+
+        <div class="field mt-16">
+          <span class="label">추천 연차 꿀조합 <span class="muted" style="font-weight:500">(누르면 연차 일수 적용)</span></span>
+          <div class="plan-list" id="combos"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card card-pad">
+          <h2 class="section-title" style="font-size:18px">2027년 3일 이상 연휴 10번</h2>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>연휴</th><th>기간</th><th>일수</th></tr></thead>
+              <tbody id="longWeekends"></tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--danger-soft);border:1px solid var(--danger)"></i>공휴일</span>
+            <span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>대체공휴일</span>
+            <span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>내 연차</span>
+          </div>
+        </div>
+
+        <div class="card card-pad mt-16">
+          <h2 class="section-title" style="font-size:18px">2027년 월별 달력 <small>공휴일·대체공휴일 표시</small></h2>
+          <div class="calendar-grid" id="calendar"></div>
+          <p class="table-note">2027년 대체공휴일 7일: 2/9(설날), 5/3(노동절), 7/19(제헌절), 8/16(광복절), 10/4(개천절), 10/11(한글날), 12/27(성탄절). 신정(1/1)과 현충일(6/6)은 주말과 겹쳐도 대체공휴일이 없습니다. 노동절·제헌절은 2026년부터 공휴일입니다.</p>
+        </div>
+
+        <div class="trust">
+          <details class="acc" open>
+            <summary>어떻게 계산하나요?</summary>
+            <div class="acc-body">
+              <p>2027-01-01부터 2028-01-03까지 모든 날짜 구간을 살펴, 토·일·공휴일·대체공휴일을 뺀 나머지 평일을 연차로 채웠을 때 <strong>연차 N일 이하로 만들 수 있는 가장 긴 연속 휴일</strong>을 찾습니다. 같은 길이면 연차를 덜 쓰는 구간을 고릅니다.</p>
+              <div class="formula">
+                연속 휴일 일수 = 구간의 달력 일수<br>
+                필요한 연차 = 구간 안의 평일 중 공휴일·대체공휴일이 아닌 날의 수 ≤ 내 연차 N일
+              </div>
+              <p class="small muted">주 5일제(토·일 휴무) 기준입니다. 회사가 토요일 격주 근무·교대제·별도 휴무일을 운영하면 실제 휴일이 달라질 수 있습니다. 정부가 임시공휴일을 추가 지정하거나 선거일이 생기면 더 길어질 수 있습니다.</p>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary>자주 묻는 질문 (FAQ)</summary>
+            <div class="acc-body">
+              <div class="faq-item"><h4>Q. 2027년 연차 2일로 가장 긴 연휴는?</h4><p><strong>9월 11일(토)~9월 19일(일), 9일</strong>입니다. 추석 연휴(9/14~9/16) 앞뒤로 토·일이 붙어 있고, 9월 13일(월)·17일(금) 이틀만 연차를 쓰면 됩니다.</p></div>
+              <div class="faq-item"><h4>Q. 연차 3일이면?</h4><p>추석에 9/10(금)을 더해 <strong>9월 10일~19일(10일)</strong>이 가장 깁니다. 설날 뒤 3일(2/10~2/12)을 붙여 2/6~2/14(9일), 노동절·어린이날 사이 3일(5/4·5/6·5/7)을 붙여 5/1~5/9(9일)도 좋습니다.</p></div>
+              <div class="faq-item"><h4>Q. 2027년 공휴일은 모두 며칠인가요?</h4><p>관공서 공휴일은 일요일 52일과 국경일·대체공휴일·노동절·제헌절 등 24일을 더해 76일이지만, 설날(2/7)·현충일(6/6)·광복절(8/15)·개천절(10/3)이 일요일과 겹쳐 실질적인 총 공휴일은 72일입니다(월력요항). 이 페이지의 '공휴일 24일'은 일요일을 제외한 공휴일·대체공휴일 날짜 수입니다.</p></div>
+              <div class="faq-item"><h4>Q. 대체공휴일은 어떤 규칙인가요?</h4><p>설·추석 연휴가 일요일이나 다른 공휴일과 겹치면 연휴 다음 첫 평일이, 3·1절·노동절·어린이날·부처님오신날·제헌절·광복절·개천절·한글날·성탄절이 토·일요일이나 다른 공휴일과 겹치면 다음 첫 평일이 대체공휴일이 됩니다. 신정과 현충일은 대체공휴일 대상이 아닙니다.</p></div>
+              <div class="faq-item"><h4>Q. 연차를 못 쓰고 남으면 돈으로 받을 수 있나요?</h4><p>연차유급휴가는 원칙적으로 근로자가 청구해 사용하는 것이고, 사용하지 않은 연차에 대해 회사가 사용촉진 조치를 하지 않았다면 미사용 연차수당을 지급해야 합니다. 연차수당은 통상임금(또는 평균임금) 기준으로 계산합니다.</p></div>
+              <div class="faq-item"><h4>Q. 12월 25일(토)과 12월 27일(월) 대체공휴일, 연말 연차는?</h4><p>12/25(토)~12/27(월)이 3일 연휴이고, 12/28~12/31에 연차 4일을 쓰면 2028년 1월 1일(토)·2일(일)까지 9일, 1월 3일(월) 연차까지 쓰면 10일이 됩니다. 회사 연말정산·결산 일정을 확인하세요.</p></div>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary>자료 출처</summary>
+            <div class="acc-body">
+              <ul class="source-list">
+                <li><a href="https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=431" target="_blank" rel="noopener">「2027년 월력요항」 발표 (2026-06-29)</a> — 공휴일 24일·3일 이상 연휴 10번·설날 2/7·추석 9/15 <span class="org">· 우주항공청</span></li>
+                <li><a href="https://astro.kasi.re.kr/life/post/calendarData?search_year=2027" target="_blank" rel="noopener">2027년 달력자료(월력요항)</a> — 국경일·공휴일·대체공휴일 <span class="org">· 한국천문연구원</span></li>
+                <li><a href="https://www.law.go.kr/LSW/lsLinkProc.do?lsClsCd=L&lsNm=%EA%B4%80%EA%B3%B5%EC%84%9C%EC%9D%98+%EA%B3%B5%ED%9C%B4%EC%9D%BC%EC%97%90+%EA%B4%80%ED%95%9C+%EB%B7%9C%EC%B9%99&joNo=000300" target="_blank" rel="noopener">관공서의 공휴일에 관한 규정 제2조·제3조</a> — 공휴일·대체공휴일 <span class="org">· 국가법령정보센터</span></li>
+                <li><a href="https://www.ajunews.com/view/20261227105745366" target="_blank" rel="noopener">2027년 월요일 공휴일 8번·금요일 공휴일 1번 (2026-12-27)</a> — 연차 활용 안내 <span class="org">· 아주경제</span></li>
+              </ul>
+              <p class="small muted mt-8">확인일 2026-12-30</p>
+            </div>
+          </details>
+          <div class="disclaimer">공휴일은 관공서 기준(주 5일제 가정)입니다. 회사 취업규칙·단체협약·교대근무에 따라 실제 휴일이 달라질 수 있고, 임시공휴일·선거일은 추가 지정될 수 있습니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="cross-banner">
+      <div><strong>매일 아침 새 이벤트·혜택 정리</strong><br><span>모두모아에서 오늘의 무료 경품과 포인트 혜택을 확인해 보세요.</span></div>
+      <a href="https://modumoai.com/?utm_source=pay&utm_medium=banner" target="_blank" rel="noopener">모두모아 바로가기 →</a>
+    </div>
+    <div class="footer-grid">
+      <div style="max-width:640px">
+        <strong>직장인 돈 계산소</strong> · 요율 기준 2026-12-30<br>
+        모든 계산은 브라우저 안에서만 이뤄지고 입력값을 서버로 보내지 않습니다. 결과는 참고용이며 실제 급여·퇴직금·세금은 회사·고용센터·세무서 기준을 따릅니다.
+      </div>
+      <div>
+        <a href="rates.html">요율·출처 기준표</a> · <a href="index.html">전체 계산기</a><br>
+        <span>정식 주소 pay.modumoai.com 연결 준비 중 (dev · 검색 비노출)</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { bestLeavePlan, parseDate } from './assets/calc.js';
+import { HOLIDAYS_2027, LONG_WEEKENDS_2027, BEST_LEAVE_COMBOS_2027 } from './assets/rates.js';
+import { $, $$, comma, markActiveNav, copyShareLink, params } from './assets/ui.js';
+
+markActiveNav();
+const q = params();
+let leaveDays = Math.max(0, Math.min(25, Number(q.get('n') ?? 2) || 0));
+
+const holMap = new Map(HOLIDAYS_2027.map((h) => [h.date, h]));
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const MONTH_FIRST = ['2027-01-01','2027-02-01','2027-03-01','2027-04-01','2027-05-01','2027-06-01','2027-07-01','2027-08-01','2027-09-01','2027-10-01','2027-11-01','2027-12-01'];
+
+function iso(d) { return d.toISOString().slice(0, 10); }
+function pretty(s) {
+  const d = parseDate(s);
+  return `${d.getUTCFullYear() === 2027 ? '' : d.getUTCFullYear() + '. '}${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${DOW[d.getUTCDay()]})`;
+}
+function rangeHolidays(start, end) {
+  return HOLIDAYS_2027.filter((h) => h.date >= start && h.date <= end).map((h) => h.name);
+}
+
+function renderPlan() {
+  $('#leaveVal').textContent = leaveDays;
+  const r = bestLeavePlan(leaveDays, HOLIDAYS_2027);
+  $('#planDays').textContent = `${r.days}일 연휴`;
+  $('#planRange').textContent = `${pretty(r.start)} ~ ${pretty(r.end)} · 연차 ${r.leave}일 사용`;
+  $('#planDates').innerHTML = r.leave === 0
+    ? '<span class="badge ok">연차 없이 공휴일·주말만으로 이어지는 연휴</span>'
+    : r.leaveDates.map((d) => `<span class="badge brand">연차 ${pretty(d)}</span>`).join(' ');
+  const hols = rangeHolidays(r.start, r.end);
+  if (hols.length) $('#planDates').insertAdjacentHTML('beforeend', `<div class="mt-8">${hols.map((n) => `<span class="holiday-pill ${n.startsWith('대체') ? 'sub' : ''}">${n}</span>`).join('')}</div>`);
+  history.replaceState(null, '', location.pathname + (leaveDays !== 2 ? '?n=' + leaveDays : ''));
+}
+
+function renderCombos() {
+  $('#combos').innerHTML = BEST_LEAVE_COMBOS_2027.map((c) => `
+    <button type="button" class="plan-item" data-n="${c.leave}">
+      <span class="days">${c.days}일</span>
+      <span>
+        <span class="plan-name">${c.name}</span><br>
+        <span class="plan-desc">${pretty(c.start)} ~ ${pretty(c.end)} · 연차 ${c.leave}일 (${c.leaveDates.map((d) => `${parseDate(d).getUTCMonth() + 1}/${parseDate(d).getUTCDate()}`).join(', ')})</span>
+      </span>
+    </button>`).join('');
+  $$('#combos .plan-item').forEach((b) => b.addEventListener('click', () => { leaveDays = Number(b.dataset.n); renderPlan(); }));
+}
+
+function renderLongWeekends() {
+  $('#longWeekends').innerHTML = LONG_WEEKENDS_2027.map((w) =>
+    `<tr><td><strong>${w.name}</strong></td><td>${parseDate(w.start).getUTCMonth() + 1}/${parseDate(w.start).getUTCDate()}(${DOW[parseDate(w.start).getUTCDay()]}) ~ ${parseDate(w.end).getUTCMonth() + 1}/${parseDate(w.end).getUTCDate()}(${DOW[parseDate(w.end).getUTCDay()]})</td><td>${w.days}일</td></tr>`
+  ).join('');
+}
+
+function renderCalendar() {
+  const wrap = $('#calendar');
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const first = parseDate(MONTH_FIRST[m]);
+    const firstDow = first.getUTCDay();
+    const daysInMonth = new Date(Date.UTC(2027, m + 1, 0)).getUTCDate();
+    let workdays = 0;
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push('<div class="day empty"></div>');
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(Date.UTC(2027, m, d));
+      const dow = dateObj.getUTCDay();
+      const key = iso(dateObj);
+      const h = holMap.get(key);
+      let cls = 'day';
+      if (h) cls += h.type === 'substitute' ? ' sub' : ' hol';
+      else if (dow === 0) cls += ' sun';
+      else if (dow === 6) cls += ' sat';
+      if (dow > 0 && dow < 6 && !h) workdays++;
+      const title = h ? `${key} ${h.name}` : key;
+      cells.push(`<div class="${cls}" title="${title}">${d}</div>`);
+    }
+    html += `<div class="card month-card">
+      <h3>${m + 1}월 <span class="muted small" style="font-weight:500">근무 ${workdays}일 · 쉬는 날 ${daysInMonth - workdays}일</span></h3>
+      <div class="cal">
+        ${DOW.map((d, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('')}
+        ${cells.join('')}
+      </div>
+    </div>`;
+  }
+  wrap.innerHTML = html;
+}
+
+$('#leaveMinus').addEventListener('click', () => { leaveDays = Math.max(0, leaveDays - 1); renderPlan(); });
+$('#leavePlus').addEventListener('click', () => { leaveDays = Math.min(25, leaveDays + 1); renderPlan(); });
+$$('#leaveChips .chip').forEach((b) => b.addEventListener('click', () => { leaveDays = Number(b.dataset.v); renderPlan(); }));
+
+renderCombos();
+renderLongWeekends();
+renderCalendar();
+renderPlan();
+</script>
+</body>
+</html>
