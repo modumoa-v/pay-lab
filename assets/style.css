@@ -183,8 +183,8 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .result-main .won { font-size: 0.55em; font-weight: 700; margin-left: 3px; color: var(--muted); }
 .result-sub { color: var(--muted); font-size: 14px; margin-top: 8px; }
 .delta-banner {
-  margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 14.5px;
-  background: var(--brand-soft); color: var(--brand-dark); display: flex; gap: 8px; align-items: flex-start;
+  margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 14.5px; line-height: 1.55;
+  background: var(--brand-soft); color: var(--brand-dark); display: block;
 }
 .delta-banner.down { background: var(--warn-soft); color: var(--warn); }
 .delta-banner.up { background: var(--ok-soft); color: var(--ok); }
